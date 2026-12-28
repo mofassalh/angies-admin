@@ -78,8 +78,9 @@ export default function SettingsPage() {
     const file = e.target.files?.[0]
     if (!file) return
     setUploadingHero(index)
-    const compressed = await compressImage(file)
-    const fileName = `hero_${RESTAURANT_ID}_${index}.webp`
+    const compressed = await compressImage(file, 1900, 0.85)
+    // New name each time: keeps the old photo and avoids browsers showing a cached one
+    const fileName = `hero_${RESTAURANT_ID}_${index}_${Date.now()}.webp`
     const { error } = await supabase.storage.from('menu-images').upload(fileName, compressed, { upsert: true, contentType: 'image/webp' })
     if (!error) {
       const { data: urlData } = supabase.storage.from('menu-images').getPublicUrl(fileName)
@@ -183,11 +184,11 @@ export default function SettingsPage() {
       {/* Hero Images */}
       <div className="rounded-2xl p-6 mb-4" style={{ backgroundColor: '#fff', border: '1px solid #e5e5e5' }}>
         <h3 className="font-semibold mb-4" style={{ color: '#1A1A1A' }}>Hero Images</h3>
-        <p className="text-xs mb-4" style={{ color: '#888' }}>4 images shown on homepage. First image is the main large image.</p>
+        <p className="text-xs mb-4" style={{ color: '#888' }}>Image 1 shows on computers (wide photo). Image 2 shows on phones (tall photo). Press Save Changes after uploading.</p>
         <div className="grid grid-cols-2 gap-4">
           {[1, 2, 3, 4].map((i) => (
             <div key={i}>
-              <label className="text-sm mb-2 block" style={{ color: '#555' }}>Image {i} {i === 1 ? '(Main)' : ''}</label>
+              <label className="text-sm mb-2 block" style={{ color: '#555' }}>Image {i} {i === 1 ? '(Computer)' : i === 2 ? '(Phone)' : ''}</label>
               <div className="relative w-full h-32 rounded-xl overflow-hidden"
                 style={{ backgroundColor: '#f5f5f5', border: '1px solid #e5e5e5' }}>
                 {settings[`hero_image${i}`] ? (
@@ -216,7 +217,7 @@ export default function SettingsPage() {
         <h3 className="font-semibold mb-4" style={{ color: '#1A1A1A' }}>Hero Section Text</h3>
         <div className="space-y-3">
           <div>
-            <label className="text-sm mb-1 block" style={{ color: '#555' }}>Badge Text (top pill)</label>
+            <label className="text-sm mb-1 block" style={{ color: '#555' }}>Badge Text (small pill under the text)</label>
             <input value={settings.hero_badge || ''}
               onChange={e => setSettings((s: any) => ({ ...s, hero_badge: e.target.value }))}
               placeholder="100% Halal · 3 Melbourne locations"
@@ -233,7 +234,7 @@ export default function SettingsPage() {
                 style={{ border: '1px solid #e5e5e5', color: '#1A1A1A' }} />
             </div>
             <div>
-              <label className="text-sm mb-1 block" style={{ color: '#555' }}>Title Line 2 (colored)</label>
+              <label className="text-sm mb-1 block" style={{ color: '#555' }}>Title Line 2 (largest)</label>
               <input value={settings.hero_title2 || ''}
                 onChange={e => setSettings((s: any) => ({ ...s, hero_title2: e.target.value }))}
                 placeholder="Flavourful"
@@ -241,13 +242,21 @@ export default function SettingsPage() {
                 style={{ border: '1px solid #e5e5e5', color: '#1A1A1A' }} />
             </div>
             <div>
-              <label className="text-sm mb-1 block" style={{ color: '#555' }}>Title Line 3</label>
+              <label className="text-sm mb-1 block" style={{ color: '#555' }}>Title Line 3 (yellow brush)</label>
               <input value={settings.hero_title3 || ''}
                 onChange={e => setSettings((s: any) => ({ ...s, hero_title3: e.target.value }))}
                 placeholder="Every Time"
                 className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
                 style={{ border: '1px solid #e5e5e5', color: '#1A1A1A' }} />
             </div>
+          </div>
+          <div>
+            <label className="text-sm mb-1 block" style={{ color: '#555' }}>Line under the title</label>
+            <input value={settings.hero_subtitle || ''}
+              onChange={e => setSettings((s: any) => ({ ...s, hero_subtitle: e.target.value }))}
+              placeholder="Freshly made to order."
+              className="w-full px-4 py-2.5 rounded-xl text-sm outline-none"
+              style={{ border: '1px solid #e5e5e5', color: '#1A1A1A' }} />
           </div>
           <div className="grid grid-cols-3 gap-3">
             <div>
